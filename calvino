@@ -1,0 +1,43 @@
+#!/usr/bin/env php
+<?php
+// ░█▀▄▀█ ░█▀▀█ ░█▀▀▄ ░█▀▀▀ 　 ░█▀▀█ ░█──░█ 　 ░█▀▀█ ░█▀▀█ ░█▀▀█
+// ░█░█░█ ░█▄▄█ ░█─░█ ░█▀▀▀ 　 ░█▀▀▄ ░█▄▄▄█ 　 ░█─── ░█▄▄█ ░█──░█
+// ░█──░█ ░█─── ░█▄▄▀ ░█▄▄▄ 　 ░█▄▄█ ──░█── 　 ░█▄▄█ ░█─── ░█▄▄█
+
+/**
+ * Script de ligne de commande pour l'application
+ */
+
+// Définir les variables d'environnement pour simuler une requête HTTP
+$_SERVER['REQUEST_METHOD'] = 'CLI';
+$_SERVER['REQUEST_URI'] = '/cli';
+
+// Définir le chemin de base de l'application
+define('BASE_PATH', __DIR__);
+
+// Charger l'autoloader
+require_once BASE_PATH . '/bootstrap/autoload.php';
+
+// Charger les variables d'environnement
+if (file_exists(BASE_PATH . '/.env')) {
+    (new \App\Core\Env())->load(BASE_PATH . '/.env');
+}
+
+// Configuration
+require_once BASE_PATH . '/config/app.php';
+
+// Application bootstrap
+require_once BASE_PATH . '/bootstrap/app.php';
+
+// Récupérer l'instance de l'application
+$app = \App\Core\Application::getInstance();
+
+// Récupérer la commande et les arguments
+$command = $argv[1] ?? 'help';
+$args = array_slice($argv, 2);
+
+// Créer le gestionnaire de commandes
+$commandsHandler = new \App\Console\CommandsHandler($app);
+
+// Exécuter la commande demandée
+$commandsHandler->execute($command, $args); 
